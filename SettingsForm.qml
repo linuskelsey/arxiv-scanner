@@ -17,10 +17,39 @@ Column {
   spacing: Style.space(8)
 
   // Copies the saved values into the fields. Call each time the form opens.
-  // Every field is read-only until focused. A writable Qt TextField reads
-  // the clipboard whenever it changes (to track canPaste), so a hostile
-  // clipboard producer could stall the shell; a read-only one never does.
-  // Only the single field being typed in is ever writable.
+  // The fields are permanently readOnly and edited through editKey(). Qt
+  // connects every writable TextInput to the clipboard's dataChanged signal
+  // and reads the full clipboard text on each change (q_canPasteChanged), so
+  // a hostile clipboard producer could stall the shell while any writable
+  // field exists, focused or not. A readOnly TextInput skips that read.
+  // Typing, Backspace/Delete and cursor movement are handled here; there is
+  // no paste (that is the very read being avoided).
+  function editKey(f, event) {
+    var k = event.key
+    if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+      return
+    var p = f.cursorPosition
+    if (k === Qt.Key_Backspace) {
+      if (p > 0) f.remove(p - 1, p)
+    } else if (k === Qt.Key_Delete) {
+      f.remove(p, p + 1)
+    } else if (k === Qt.Key_Left) {
+      f.cursorPosition = Math.max(0, p - 1)
+    } else if (k === Qt.Key_Right) {
+      f.cursorPosition = Math.min(f.length, p + 1)
+    } else if (k === Qt.Key_Home) {
+      f.cursorPosition = 0
+    } else if (k === Qt.Key_End) {
+      f.cursorPosition = f.length
+    } else if (event.text.length > 0 && event.text.charCodeAt(0) >= 32
+               && event.text.charCodeAt(0) !== 127) {
+      f.insert(p, event.text)
+    } else {
+      return
+    }
+    event.accepted = true
+  }
+
   function load() {
     categoryField.text = backend.category
     interestsField.text = backend.interestAreas.join(", ")
@@ -45,7 +74,8 @@ Column {
   }
   TextField {
     id: categoryField
-    readOnly: !activeFocus  // see note above load()
+    readOnly: true  // see editKey()
+    Keys.onPressed: function(event) { form.editKey(categoryField, event) }
     width: parent.width
     placeholderText: "quant-ph"
   }
@@ -61,7 +91,8 @@ Column {
   }
   TextField {
     id: interestsField
-    readOnly: !activeFocus  // see note above load()
+    readOnly: true  // see editKey()
+    Keys.onPressed: function(event) { form.editKey(interestsField, event) }
     width: parent.width
     placeholderText: "e.g. QKD, quantum networking"
   }
@@ -77,7 +108,8 @@ Column {
   }
   TextField {
     id: authorsField
-    readOnly: !activeFocus  // see note above load()
+    readOnly: true  // see editKey()
+    Keys.onPressed: function(event) { form.editKey(authorsField, event) }
     width: parent.width
     placeholderText: "e.g. Stefano Pirandola, John Preskill"
   }
@@ -155,7 +187,8 @@ Column {
       }
       TextField {
         id: maxAreaField
-        readOnly: !activeFocus  // see note above load()
+        readOnly: true  // see editKey()
+        Keys.onPressed: function(event) { form.editKey(maxAreaField, event) }
         width: parent.width
         placeholderText: "3"
         validator: IntValidator { bottom: 0; top: 20 }
@@ -174,7 +207,8 @@ Column {
       }
       TextField {
         id: maxWatchedField
-        readOnly: !activeFocus  // see note above load()
+        readOnly: true  // see editKey()
+        Keys.onPressed: function(event) { form.editKey(maxWatchedField, event) }
         width: parent.width
         placeholderText: "3"
         validator: IntValidator { bottom: 0; top: 20 }
@@ -194,7 +228,8 @@ Column {
       }
       TextField {
         id: maxWatchedPerAuthorField
-        readOnly: !activeFocus  // see note above load()
+        readOnly: true  // see editKey()
+        Keys.onPressed: function(event) { form.editKey(maxWatchedPerAuthorField, event) }
         width: parent.width
         placeholderText: "no cap"
         validator: IntValidator { bottom: 1; top: 20 }
@@ -213,7 +248,8 @@ Column {
       }
       TextField {
         id: pollTimeField
-        readOnly: !activeFocus  // see note above load()
+        readOnly: true  // see editKey()
+        Keys.onPressed: function(event) { form.editKey(pollTimeField, event) }
         width: parent.width
         placeholderText: "07:00"
       }
@@ -253,7 +289,8 @@ Column {
       }
       TextField {
         id: codexModelField
-        readOnly: !activeFocus  // see note above load()
+        readOnly: true  // see editKey()
+        Keys.onPressed: function(event) { form.editKey(codexModelField, event) }
         width: parent.width
         placeholderText: "e.g. openai/gpt-5-codex"
       }
