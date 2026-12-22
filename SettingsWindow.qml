@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // Pop-out window for the arXiv settings form, opened from the hub card's
 // Settings button (the card is too narrow for the form). Same overlay pattern
@@ -14,7 +15,7 @@ PanelWindow {
   id: win
 
   required property var backend
-  property color fg: Color.menu.text
+  property color fg: Commons.Color.menu.text
   property string ff: Style.font.menuFamily
 
   readonly property bool open: backend.settingsOpen
@@ -44,7 +45,7 @@ PanelWindow {
     enabled: win.open
   }
 
-  Rectangle { anchors.fill: parent; color: Color.menu.scrim }
+  Rectangle { anchors.fill: parent; color: Commons.Color.menu.scrim }
   MouseArea { anchors.fill: parent; onClicked: win.close() }
 
   BorderSurface {
@@ -52,8 +53,8 @@ PanelWindow {
     height: Math.min(Style.space(640), parent.height - win.gap * 2)
     anchors.centerIn: parent
     radius: Style.cornerRadius
-    color: Color.menu.background
-    borderSpec: Border.flat(Color.accent, Math.max(1, Style.space(2)))
+    color: Commons.Color.menu.background
+    borderSpec: Border.flat(Commons.Color.accent, Math.max(1, Style.space(2)))
     padding: Style.spacing.panelPadding
 
     MouseArea { anchors.fill: parent; onClicked: {} }

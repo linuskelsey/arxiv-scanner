@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // The arXiv UI: header, scrollable paper lists (two columns, or one when
 // `compact`), Scan now / Settings. Used inside the bar popup and inside the
@@ -10,7 +11,7 @@ Item {
   id: view
 
   required property var backend
-  property color fg: Color.popups.text
+  property color fg: Commons.Color.popups.text
   property string ff: Style.font.family
   property bool compact: false
 
@@ -70,7 +71,7 @@ Item {
         Text {
           textFormat: Text.PlainText
           text: (modelData.watched ? "★ " : "") + modelData.title
-          color: modelData.watched ? Color.accent : view.fg
+          color: modelData.watched ? Commons.Color.accent : view.fg
           font.family: view.ff
           font.pixelSize: Style.font.bodySmall
           font.bold: true
@@ -104,7 +105,7 @@ Item {
           textFormat: Text.StyledText
           visible: modelData.watched === true && !!modelData.matched_author
           text: "Watching: <b>" + backend.escapeHtml(modelData.matched_author) + "</b>"
-          color: Color.accent
+          color: Commons.Color.accent
           font.family: view.ff
           font.pixelSize: Style.font.caption
           width: parent.width
@@ -140,7 +141,7 @@ Item {
       textFormat: Text.PlainText
       visible: card.expanded
       text: "Open on arXiv →"
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: view.ff
       font.pixelSize: Style.font.caption
       font.underline: true

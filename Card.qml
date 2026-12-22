@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Omahub (io.github.linuskelsey.omahub) face of the arXiv plugin: the same
 // UI as the bar popup, in one column. Declared in manifest.json under
@@ -36,7 +37,7 @@ Item {
     // implements internally. Picking our own smaller viewport keeps that
     // internal Flickable as the only one that ever engages here.
     papersViewportHeightOverride: 220
-    fg: Color.popups.text
+    fg: Commons.Color.popups.text
     ff: Style.font.menuFamily
   }
 

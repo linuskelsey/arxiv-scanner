@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // Bar indicator for the daily arXiv scan: shows a count of papers Claude
 // ranked as relevant plus papers by watched authors, and opens a two-column
@@ -84,7 +85,7 @@ BarWidget {
       id: popupView
       anchors.fill: parent
       backend: data
-      fg: root.bar ? root.bar.foreground : Color.popups.text
+      fg: root.bar ? root.bar.foreground : Commons.Color.popups.text
       ff: root.bar ? root.bar.fontFamily : Style.font.family
     }
   }

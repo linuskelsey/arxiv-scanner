@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // The arXiv settings form (category, interests, authors, limits, AI backend,
 // Save). Shared by the bar popup (inline, inside View.qml) and the hub card's
@@ -10,7 +11,7 @@ Column {
   id: form
 
   required property var backend
-  property color fg: Color.popups.text
+  property color fg: Commons.Color.popups.text
   property string ff: Style.font.family
 
   width: parent ? parent.width : 0
@@ -161,7 +162,7 @@ Column {
                   ? " (already verified — skipped re-checking)"
                   : (modelData.recent && modelData.recent.length > 0 ? ", " + modelData.recent.length + " in the last 30 days" : ", none in the last 30 days"))
               : " — no papers found in " + backend.category + ". Check spelling (arXiv wants \"Firstname Lastname\") or that they publish in this category.")
-          color: modelData.found ? Qt.darker(form.fg, 1.2) : Color.urgent
+          color: modelData.found ? Qt.darker(form.fg, 1.2) : Commons.Color.urgent
           font.family: form.ff
           font.pixelSize: Style.font.caption
           width: parent.width
