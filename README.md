@@ -32,7 +32,8 @@ available there as a collapsible card.
 
 ## Requirements
 
-- [Omarchy](https://omarchy.org) with its Quickshell-based bar
+- [Omarchy](https://omarchy.org) 4.5 or later (Qt 6.12) with its
+  Quickshell-based bar
 - `python3`
 - `jq` (used by the settings-save script)
 - One supported AI CLI, on `PATH` and logged in: [`claude`](https://claude.com/claude-code)
@@ -78,6 +79,16 @@ timer whose scan time you've already customized. It:
 If the bar icon doesn't appear afterward, restart the shell:
 `omarchy-restart-shell`.
 
+## Upgrading
+
+Re-run `./install.sh` after updating. It is safe to repeat, and it is the only
+way existing installs pick up changed systemd units (for example the
+`MemoryMax=512M` cap now set on both scan services).
+
+Network fetches (`poll.py`, `check-authors.py`) refuse HTTP redirects, since
+the arXiv endpoints do not redirect and the stock handler reads a redirect's
+body without a size limit.
+
 ## Upgrading from before the watched-candidates superset
 
 If you're updating an existing install from a version before the
@@ -100,9 +111,9 @@ watched = config['watchedAuthors']
 for m in current:
     if 'matched_config_name' in m:
         continue
-    ma = m.get('matched_author', '').lower()
+    ma = m.get('matched_author', '')
     for name in watched:
-        if name.lower() in ma or ma in name.lower():
+        if poll.author_matches(ma, name):
             m['matched_config_name'] = name
             break
 
@@ -114,7 +125,7 @@ print(f'seeded watched_candidates.json with {len(merged)} entries')
 
 This backfills `matched_config_name` (the field the new filtering logic
 keys on) from each entry's `matched_author` by re-running the same
-fuzzy name-matching `watched_author_matches()` itself uses, so nothing
+name-matching (`author_matches()`) that `watched_author_matches()` itself uses, so nothing
 that's already displayed gets silently dropped by the migration.
 
 ## Uninstall
@@ -140,7 +151,22 @@ Then restart the shell (`omarchy-restart-shell`) so the bar icon disappears.
 Day-to-day, use the widget's own Settings panel (click the bar badge →
 Settings): category, interest areas, watched authors, max matches shown per
 section, and scan time all live there and take effect immediately (scan
-time) or on the next scan (everything else).
+time) or on the next scan (everything else). On the hub card, Settings opens
+in its own pop-out window.
+
+**No paste in the settings fields.** The fields are read-only to Qt and
+edited through a small key handler (typing, Backspace, Delete, arrows,
+Home/End). That is deliberate: a writable Qt text field reads the whole
+clipboard every time it changes, so any other app could stall the shell by
+filling the clipboard. The cost is no Ctrl+V, no input-method/compose input
+and no Ctrl/Alt shortcuts in those fields. To bulk-load values, edit
+`config.json` directly.
+
+**Watched author matching.** A watched name matches a paper's author when
+all of its words appear in that author's entry, as whole words, so a stray
+"CA" from an affiliation can never match "Carlos Cid". A shortened entry such
+as "Carlos Cid" still matches a longer watched "Carlos A. Cid". Affiliations
+in parentheses are ignored when the author list is split.
 
 For reference, `~/.config/omarchy-arxiv-scanner/config.json` looks like:
 
